@@ -166,4 +166,51 @@ In `DriveOutput` we create getters for the encoders:
     }
 ```
 
+## Dashboard
+
+This is the class that is used to interface with the Dashboard (This one will be input and output)
+
+Methods included in this class:
+
+`updateAll()`: This is used to call all the update methods in the `Dashboard`. 
+For example, we call `updateSensorDisplay()` which will push all the data from the sensors that we put in the method.
+
+`getPIDConstants()`: This will get the PID constants that have been set in the dashboard and update them for the subsystems.
+
+`putPIDConstants()`: This will put the current PID constants defined onto the dashboard.
+
 ## DriverInput
+
+In this class, we define all the driver inputs (controllers)
+
+At the top we define the controllers we will be using:
+```java
+    private Controller driver;
+    private Controller operator;
+```
+
+Then in the constructor, we set the port that the controllers will be assigned to:
+```java
+    private DriverInput() {
+        this.driver = new Controller(0);
+        this.operator = new Controller(1);
+    }
+```
+
+After that we create the getters for the controller, this will be used in the teleop classes to receive the inputs on the controllers:
+```java
+    public Controller getDriverController() {
+        return this.driver;
+    }
+
+    public Controller getOperatorController() {
+        return this.operator;
+    }
+```
+
+Then at the end, we have some extra methods for buttons that will be used to set the auto. Some of the methods we have there include:
+- getAutoOverride()
+- getResumeAutoButton()
+- getAutonStepIncrease()
+- and more, please read code to see them all.
+
