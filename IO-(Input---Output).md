@@ -80,3 +80,90 @@ This can also become more complex as in the `DriveInput` class we also calculate
 
 ## Output
 
+Output is used to send the commands to the motors.
+
+### IRobotOutput
+
+Each class in the output must `implement` the interface `IRobotOutput`.
+
+Methods defined in the interface `IRobotOutput`:
+
+`stopAll()`:
+This method will be called when we want to stop all the outputs, i.e. disabling the robot.
+
+### RobotOutput
+
+This is the class that will initiate all the other output classes.
+
+In this class, you will define all the output classes for each subsystem. For example in the base code, we are initiating the `DriveOutput`, when you make a new output class you will add a call to the contractor in this class.
+
+### Output Subclasses
+
+In each of the output subclasses, you will define all the outputs (i.e. Motor(s), Relay(s), LED(s), etc.)
+
+For example in `DriveOutput` we create the Motors:
+```java
+    private CANSparkMax driveL1;
+    private CANSparkMax driveL2;
+    private CANSparkMax driveR1;
+    private CANSparkMax driveR2;
+```
+
+Then in the constructor which will be protected (protected meaning that only classes in this folder can call it) we will call initiate the outputs.
+
+For example in `DriveOutput` we initiate the motors:
+```java 
+    this.driveL1 = new CANSparkMax(11, MotorType.kBrushless);   
+    this.driveL2 = new CANSparkMax(12, MotorType.kBrushless);   
+    this.driveR1 = new CANSparkMax(15, MotorType.kBrushless);
+    this.driveR2 = new CANSparkMax(16, MotorType.kBrushless); 
+
+    this.driveL1.setInverted(true);
+    this.driveR1.setInverted(false);
+
+    this.driveL2.follow(this.driveL1, false);
+    this.driveR2.follow(this.driveR1, false);
+
+    this.driveL1.setSmartCurrentLimit(60, 10);
+    this.driveL2.setSmartCurrentLimit(60, 10);
+    this.driveR1.setSmartCurrentLimit(60, 10);
+    this.driveR2.setSmartCurrentLimit(60, 10);
+```
+
+Then we create all the setters for each of the outputs.
+
+For example in `DriveOutput` we have setters for the two drive sides:
+
+```java
+    public void setDriveLeft(double speed) {
+        this.driveL1.set(speed);
+    }
+
+    public void setDriveRight(double speed) {
+        this.driveR1.set(speed);
+    }
+```
+
+This can also get more complicated, as the SparkMax encoders are built into the motors themselves we need a way for the sensor classes to get access to them.
+
+In `DriveOutput` we create getters for the encoders:
+
+```java
+    public CANEncoder getDriveL1Encoder() {
+        return this.driveL1.getEncoder();
+    }
+
+    public CANEncoder getDriveL2Encoder() {
+        return this.driveL2.getEncoder();
+    }
+
+    public CANEncoder getDriveR1Encoder() {
+        return this.driveR1.getEncoder();
+    }
+
+    public CANEncoder getDriveR2Encoder() {
+        return this.driveR2.getEncoder();
+    }
+```
+
+## DriverInput
